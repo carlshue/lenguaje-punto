@@ -16,6 +16,12 @@ python servidor.py 8765
 
 y entra en http://localhost:8765.
 
+## Despliegue (Railway)
+
+El repositorio trae `Dockerfile` y `railway.json`: en Railway basta con «New project → Deploy from GitHub repo». No hace falta configurar nada; el servidor lee `PORT`, escucha en `0.0.0.0` y Railway comprueba `/salud`.
+
+En producción solo se publican el editor, sus datos, las capturas y el informe (nada de `busqueda/`, `test/` ni archivos ocultos), y `favoritos.json` es de solo lectura: los favoritos del repositorio salen como punto de partida y cada visitante guarda los suyos en su navegador. Para dejar escribir el archivo en el servidor (se pierde en cada despliegue salvo que montes un volumen), define `FAVORITOS_ESCRITURA=1`.
+
 ## Qué permite
 
 - Encender y apagar píxeles con el ratón.

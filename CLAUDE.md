@@ -19,6 +19,7 @@ Los antecedentes ya están hablados (Leibniz, Spencer-Brown *Laws of Form*, Linc
 
 - Editor: abrir `index.html`, o `python servidor.py 8765` → http://localhost:8765. El servidor no usa caché (para ver los ejemplos recién regenerados) y guarda los favoritos en `favoritos.json` vía `GET/POST /api/favoritos`. Sin servidor, los favoritos van a localStorage.
 - `.claude/launch.json` lanza ese servidor (configuración `editor`).
+- Despliegue en Railway: `Dockerfile` + `railway.json` (healthcheck `/salud`). Con `PORT` definido el servidor escucha en 0.0.0.0, solo sirve archivos públicos (no `busqueda/`, `test/` ni ocultos) y `/api/favoritos` es de solo lectura (cabecera `X-Favoritos: solo-lectura`, POST → 403) salvo `FAVORITOS_ESCRITURA=1`; el editor usa entonces localStorage con los favoritos del repo como semilla.
 - Pruebas (Node, sin dependencias):
   - `node test/test.js`: hormigas contra la clásica paso a paso (autopista al ~10.000), cruz sin anclaje ambigua, Sierpinski = regla 90, conservación en gas y arena. Unos segundos.
   - `node test/autolocalizables.js [pasos] [pasos_unicidad]`: los 4 ganadores sin anclaje, 1 coincidencia por paso y trayectoria clásica. ~2 minutos; lánzalo en segundo plano.
@@ -31,6 +32,7 @@ Los antecedentes ya están hablados (Leibniz, Spencer-Brown *Laws of Form*, Linc
 - `index.html`, `style.css`, `app.js`: editor. Lienzo, barra con ◀ ▶ y selector de autómata, ★ favoritos, «ejecutar al cargar», velocidad en pasos/s (escala logarítmica 0,5–20.000), pestañas Galería / Reglas / Mundo / Ayuda, exportar/importar JSON (`formato: "punto-1"`), estado en localStorage.
   - Galería: categorías por prefijo de id (`hormiga*`/`auto*` → Hormigas, `logica-` → Puertas lógicas, `turing-` → Máquinas de Turing, `vida-` → Juego de la Vida, `ent-` → Entropía, `bb-` → Busy beaver, `multi-` → Órdenes, resto → Clásicos), filtro de texto y navegación con ← →.
   - Favoritos: instantánea completa (reglas + mundo inicial + modo) identificada por la clave de las reglas y el tamaño del mundo.
+- `explicaciones.js` (`PuntoExplicaciones`, solo navegador): pestaña «Explicación» con el funcionamiento concreto de hormigas (`hormiga6`, cruz, sin red, autolocalizables), Vida y Turing (mínimas vía `ex.minima`, universal vía `ex.universal`). Dibuja las reglas, bloques y códigos reales del ejemplo; si cambian los datos generados, cambian solos.
 - `engine.js`: motor, también desde Node.
   - Regla: `w, h`, `lhs[]` (0 cualquiera, 1 •, 2 vacío), `rhs[]` (0 no tocar, 1 poner •, 2 vaciar), `sym` (`none|rot|mirror|mirrorv|all`), `anchored`, `anchor` (centro de las simetrías y punto que debe caer en la red si está anclada).
   - Mundo: `w, h, wrap, cells (Uint8Array), lattice` (`none`, `rect` con px/py/ox/oy, `diag` con (x + m·y) mod n = k).

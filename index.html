@@ -4,17 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>• — editor de reglas</title>
+  <meta name="description" content="Lenguaje •: un mundo de píxeles encendidos o apagados y reglas «disposición ~> disposición». Hormigas de Langton, máquinas de Turing, puertas lógicas y el Juego de la Vida con las mismas reglas.">
+  <meta name="theme-color" content="#f4f3ef">
+  <meta property="og:title" content="• — editor de reglas">
+  <meta property="og:description" content="Autómatas, máquinas de Turing y el Juego de la Vida escritos solo con • y reglas de reescritura 2D.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1><span class="logo">•</span> editor de reglas</h1>
+    <h1><span class="logo">•</span> editor de reglas <small>lenguaje •</small></h1>
     <button id="prevEx" title="Anterior (←)">◀</button>
     <select id="exampleSelect" title="Elegir autómata"></select>
     <button id="nextEx" title="Siguiente (→)">▶</button>
     <button id="favBtn" title="Marcar como favorito (F)">☆</button>
     <label class="auto" title="Ejecutar automáticamente al cargar un autómata"><input type="checkbox" id="autoRun" checked> ejecutar al cargar</label>
     <span class="spacer"></span>
+    <a class="link" href="informe_autolocalizacion.pdf" target="_blank" rel="noopener" title="Informe de autolocalización (PDF)">Informe</a>
+    <a class="link" href="https://github.com/carlshue/lenguaje-punto" target="_blank" rel="noopener" title="Código fuente">GitHub</a>
     <button id="exportBtn" title="Descargar reglas y mundo como JSON">Exportar</button>
     <label class="btn" title="Cargar un JSON exportado">Importar<input type="file" id="importFile" accept=".json" hidden></label>
   </header>
@@ -52,12 +59,13 @@
       <div class="canvasWrap" id="canvasWrap">
         <canvas id="canvas"></canvas>
       </div>
-      <p class="desc" id="exampleDesc"></p>
+      <p class="desc"><span id="exampleDesc"></span> <a href="#" id="verExplica" class="hidden">Cómo funciona por dentro →</a></p>
     </section>
 
     <aside>
       <nav class="tabs">
         <button data-tab="gallery" class="active">Galería</button>
+        <button data-tab="explica" id="tabExplica">Explicación</button>
         <button data-tab="rules">Reglas</button>
         <button data-tab="world">Mundo</button>
         <button data-tab="help">Ayuda</button>
@@ -67,6 +75,10 @@
         <input type="search" id="galFilter" placeholder="Filtrar (p. ej. «alta → baja», «mancha», «busy»)…">
         <p class="hint">← → para pasar de uno a otro · Espacio: ejecutar / pausar</p>
         <div id="galList"></div>
+      </div>
+
+      <div class="tab hidden" id="tab-explica">
+        <div id="explicacion"></div>
       </div>
 
       <div class="tab hidden" id="tab-rules">
@@ -172,6 +184,7 @@ B: 1LA 1RH</textarea>
   <script src="sistemas.js"></script>
   <script src="sistemas_multi.js"></script>
   <script src="examples.js"></script>
+  <script src="explicaciones.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

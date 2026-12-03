@@ -1,0 +1,14 @@
+# Solo se despliega el editor: fuera la búsqueda, las pruebas y la documentación interna
+.git
+.gitignore
+.claude
+busqueda
+test
+CLAUDE.md
+tareas.md
+README.md
+Dockerfile
+.dockerignore
+railway.json
+**/__pycache__
+**/*.sqlite

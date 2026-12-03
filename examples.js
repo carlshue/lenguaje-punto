@@ -330,6 +330,7 @@
       mode: "seq", cell: 14, speed: 0.1,
       rules: () => m.reglas.map(r => Object.assign(P.newRule(r.w, r.h, r.name), JSON.parse(JSON.stringify(r)), { enabled: true, sym: "none" })),
       init(world) { for (let y = 0; y < m.h; y++) if ((m.cabezal >> y) & 1) set(world, 30, m.h + y); },
+      minima: m,
     });
   }
 

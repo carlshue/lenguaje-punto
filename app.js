@@ -287,12 +287,27 @@
     syncWorldPanel(); draw(); save();
   }
 
+  // Pestaña «Explicación»: cómo funciona por dentro el ejemplo cargado (explicaciones.js)
+  let explicado;
+  function renderExplicacion() {
+    const X = window.PuntoExplicaciones;
+    if (!X || explicado === S.exampleId) return;
+    explicado = S.exampleId;
+    const ex = EXAMPLES.find(e => e.id === S.exampleId);
+    let html = null;
+    try { html = X.para(ex); } catch (e) { console.error(e); }
+    $("explicacion").innerHTML = html ? `<p class="xtit">${ex.name.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>${html}` : X.general();
+    $("verExplica").classList.toggle("hidden", !html);
+    $("tabExplica").classList.toggle("tiene", !!html);
+  }
+
   function syncAll() {
     $("modeSelect").value = S.mode;
     $("speed").value = valorDe(S.sps); $("speedOut").textContent = textoSps(S.sps);
     $("zoom").value = S.cell;
     $("exampleSelect").value = S.exampleId || "";
     $("exampleDesc").textContent = S.desc || "";
+    renderExplicacion();
     $("showMatches").checked = S.showMatches;
     syncWorldPanel(); renderRules(); renderTile();
     resizeCanvas(); draw(); updateStats();
@@ -349,12 +364,25 @@
     return { id: "fav-" + f.fid, name: "★ " + f.nombre, desc: f.estado.desc, fav: f, world: f.estado.world };
   }
   function esFav(e) { const k = claveEj(e); return FAVS.some(f => f.clave === k); }
+  // Servidor desplegado (solo lectura): los favoritos del repositorio son la semilla y cada visitante guarda los suyos
+  // en su navegador.
+  let favsServidor = false;
+  function favsLocales() { try { const t = localStorage.getItem(STORE + ":favs"); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
   async function cargarFavs() {
-    try { const r = await fetch("api/favoritos", { cache: "no-store" }); if (r.ok) { FAVS = await r.json(); return; } } catch (e) { /* sin servidor */ }
-    try { FAVS = JSON.parse(localStorage.getItem(STORE + ":favs") || "[]"); } catch (e) { FAVS = []; }
+    try {
+      const r = await fetch("api/favoritos", { cache: "no-store" });
+      if (r.ok) {
+        const remotos = await r.json();
+        favsServidor = r.headers.get("X-Favoritos") !== "solo-lectura";
+        FAVS = favsServidor ? remotos : (favsLocales() || remotos);
+        return;
+      }
+    } catch (e) { /* sin servidor */ }
+    FAVS = favsLocales() || [];
   }
   async function guardarFavs() {
     try { localStorage.setItem(STORE + ":favs", JSON.stringify(FAVS)); } catch (e) { /* nada */ }
+    if (!favsServidor) return;
     try { await fetch("api/favoritos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(FAVS, null, 1) }); } catch (e) { /* sin servidor */ }
   }
   function alternarFav() {
@@ -441,6 +469,7 @@
   $("showMatches").onchange = e => { S.showMatches = e.target.checked; draw(); };
   $("addRule").onclick = () => { S.rules.push(P.newRule(3, 3, `Regla ${S.rules.length + 1}`)); markRules(); renderRules(); updateStats(); };
 
+  $("verExplica").onclick = e => { e.preventDefault(); $("tabExplica").click(); $("tab-explica").scrollTop = 0; };
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("hidden", t.id !== "tab-" + b.dataset.tab));
